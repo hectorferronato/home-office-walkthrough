@@ -137,11 +137,16 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
   // One existing desk section, long axis front-to-back. The chair faces +X.
   const desk=furnitureGroup('desk',24.5/12,4.5);
   desk.position.y=layout.office.work_height-2.5;
-  const deskWhite=material(colorValue('desk','#f4f2eb'));
+  // Run the wrap grain vertically on each face of the steel legs.
+  const wrapMap = woodMap.clone();
+  wrapMap.center.set(.5, .5);
+  wrapMap.rotation = Math.PI / 2;
+  const oakWrap = oak.clone();
+  oakWrap.map = wrapMap;
   const taskBlack=material('#292d2c',{roughness:.42});
   box(desk,'54-inch desktop',0,2.456,0,24.5/12,.088,4.5,oak,.035);
   for(const x of [-.85,.85])for(const z of [-2.08,2.08]){
-    box(desk,'White steel leg',x,1.22,z,.095,2.42,.095,deskWhite,.013);
+    box(desk,'Oak-wrapped desk leg',x,1.22,z,.095,2.42,.095,oakWrap,.013);
     box(desk,'Leveling glide',x,.042,z,.09,.054,.09,black,.01);
   }
   box(desk,'Soft desk pad',-.32,2.512,-.10,1.05,.021,2.04,slate,.017);
@@ -221,8 +226,8 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
   const [, , cornerWidth, cornerDepth] = furniture.corner;
   const corner = furnitureGroup('corner', cornerWidth, cornerDepth);
   box(corner, 'Oak corner infill', 0, workHeight-cap/2, 0, cornerWidth, cap, cornerDepth, oak, .007);
-  box(corner,'Slender corner leg',cornerWidth/2-.10,(workHeight-cap)/2,-cornerDepth/2+.12,
-      .085,workHeight-cap,.085,steel,.01);
+  box(corner,'Oak-wrapped corner leg',cornerWidth/2-.10,(workHeight-cap)/2,-cornerDepth/2+.12,
+      .085,workHeight-cap,.085,oakWrap,.01);
   box(corner, 'Wall cleat', 0, workHeight-.22, cornerDepth/2-.05,
       cornerWidth-.22, .18, .09, oak);
 
@@ -246,7 +251,6 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
   }
   const warmStrip = material('#ffdeb1',{emissive:'#ffb15c',emissiveIntensity:.7});
   emissiveStrips.push(warmStrip);
-  const shelfWood = material('#f1cba0', {map:woodMap, emissive:'#5f3a1c',emissiveIntensity:.32});
   const shelfLights = [];
   const backLight = texture(256,256,(g,w,h)=>{
     const light = g.createRadialGradient(w/2,0,0,w/2,0,h*.96);
@@ -275,16 +279,16 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
     }
     // The left bottom shelf meets the oak sideboard cap at its back corner.
     const depth = z===left ? join : shelfDepth;
-    box(tower,'Oak shelf sill',(depth-shelfDepth)/2,start-shelfThickness/2,0,depth,shelfThickness,towerWidth,shelfWood,.006);
+    box(tower,'Oak shelf sill',(depth-shelfDepth)/2,start-shelfThickness/2,0,depth,shelfThickness,towerWidth,oak,.006);
     if (z===left) {
       // Continue the sill and its charcoal end up to the sideboard without overlapping its top.
       const returnLength=furniture.sideboard[1]-furniture.backdrop[1]-overall+towerWidth;
       const joinZ=(returnLength-towerWidth)/2;
-      box(tower,'Scribed sill',join/2,start-shelfThickness/2,joinZ,shelfDepth-join,shelfThickness,returnLength,shelfWood,.003);
+      box(tower,'Scribed sill',join/2,start-shelfThickness/2,joinZ,shelfDepth-join,shelfThickness,returnLength,oak,.003);
     }
     for(let i=1; i<levels.length; i++) {
       const h=levels[i], base=levels[i-1], space=h-shelfThickness-base;
-      box(tower,'Oak display shelf',.015,h-shelfThickness/2,0,.94,shelfThickness,clearWidth,shelfWood,.007);
+      box(tower,'Oak display shelf',.015,h-shelfThickness/2,0,.94,shelfThickness,clearWidth,oak,.007);
       panel(tower,'Warm light wash',-.331,base+space/2,0,clearWidth+.005,space,alcove,Math.PI/2);
       box(tower,'Recessed light',.25,h-shelfThickness-.008,0,.032,.015,clearWidth-.09,warmStrip);
       const bounce = new T.PointLight('#ffd399',.47,1.70,1.5);
