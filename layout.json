@@ -129,7 +129,7 @@
     ],
     "tv_center": [
       4.25,
-      3.29,
+      3.79,
       0.525
     ],
     "treadmill": {
@@ -196,14 +196,14 @@
     ],
     "photo_frames": {
       "centers_y": [
-        2.75,
-        4.75,
-        6.75
+        2.35,
+        4.85,
+        7.35
       ],
-      "center_height": 4.65,
+      "center_height": 4.85,
       "outer_size": [
-        1.65,
-        1.65
+        2,
+        2.833333
       ],
       "photos": [
         "earthrise.jpg",
@@ -218,8 +218,25 @@
       "height": 4,
       "panels": 3,
       "seam_inches": 0.125
+    },
+    "plant": {
+      "center": [
+        0.88,
+        10.85
+      ],
+      "pot_diameter": 0.95,
+      "height": 3.6
+    },
+    "mini_fridge": {
+      "footprint": [
+        11.3,
+        11.55,
+        1.63,
+        1.73
+      ],
+      "height": 2.76
     }
   },
   "lighting_note": "Seven modeled fixtures. The fixture at (11.45, 14.65) ft is inside storage.",
-  "storage_note": "The door swings outward into the office aisle. Clear dimensions are approximate."
+  "storage_note": "The white storage door is hinged on the garage-side jamb. An alternate two-panel slider parks inside storage toward the garage. Clear dimensions are approximate."
 }

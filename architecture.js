@@ -202,17 +202,45 @@ export function buildArchitecture({scene,layout,config={}}) {
       segment(f){return {a:[x,z],b:[x+Math.cos(angle(f))*length,z-Math.sin(angle(f))*length]};}
     };
   }
+  function slidingStorageDoor(){
+    const {start,end,height}=storage,lap=1/12;
+    const width=storage.sliderPanelWidth,park=end+.06;
+    box(shell,'Twin storage track',sx+.02,height+.04,start-lap,.35,.13,park+width-start+lap,handle);
+    const panels=[start-lap,(start-lap+park)/2].map((closed,i)=>{
+      const x=sx+.09+i*.16;
+      const full=group('Sliding storage panel '+(i+1),shell),cut=group('Sliding storage section',lower);
+      box(full,'White sliding slab',-.055,.035,0,.11,height-.005,width,casing);
+      if(i===0)for(const face of [-.061,.055]){
+        box(full,'Flush pull',face,2.94,.17,.006,.34,.09,handle);
+      }
+      box(cut,'Sliding leaf section',-.055,0,0,.11,.68,width,casing);
+      return {x,closed,full,cut};
+    });
+    const position=(p,f)=>THREE.MathUtils.lerp(p.closed,park,THREE.MathUtils.clamp(f,0,1));
+    return {
+      set(f){for(const p of panels){p.full.position.set(p.x,0,position(p,f));p.cut.position.copy(p.full.position);}},
+      segments(f){return panels.map(p=>{
+        const z=position(p,f);return {a:[p.x,z],b:[p.x,z+width]};
+      });}
+    };
+  }
   const entryHinge=hingeAt(entry),storeHinge=hingeAt(storage);
   const entryRight=entryHinge===entry.end,storageFront=storeHinge===storage.end;
   const inward=storage.swing==='inward';
   const doors={
     driveway:drivewayDoor,
     entry:hingedDoor('Garage personnel door',entry,entryHinge,D+wallT,entryRight?Math.PI:0,entryRight?Math.PI-THREE.MathUtils.degToRad(entry.openDegrees??90):THREE.MathUtils.degToRad(entry.openDegrees??90)),
-    storage:hingedDoor('Storage door',storage,inward?sx:outerX,storeHinge,
+    storage:storage.mechanism==='telescoping'?slidingStorageDoor():hingedDoor('Storage door',storage,inward?sx:outerX,storeHinge+(storageFront?-.035:.035),
       storageFront?Math.PI/2:-Math.PI/2,inward?0:(storageFront?Math.PI:-Math.PI))
   };
   const setDoor=f=>doors.storage.set(f);
-  const doorSegment=f=>doors.storage.segment(f);
+  function doorEdges(key,f){
+    const door=doors[key];
+    if(door.segments)return door.segments(f);
+    const edge=door.segment(f);
+    return edge?[edge]:[];
+  }
+  const doorSegment=f=>doorEdges('storage',f)[0];
   doors.entry.set(1);setDoor(0);
   // White six-lite upper sash.
   const rearLeaf=group('Existing 2868 glazed yard door',shell);
@@ -305,5 +333,5 @@ export function buildArchitecture({scene,layout,config={}}) {
     fittings.visible=!overhead;rings.visible=overhead;exterior.visible=!overhead;lighting();
   }
   setOverhead(false);
-  return {setNight,setOverhead,setDoor,doorSegment,doors,colliders,fixtures};
+  return {setNight,setOverhead,setDoor,doorSegment,doorEdges,doors,colliders,fixtures};
 }

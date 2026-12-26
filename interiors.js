@@ -139,7 +139,7 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
   desk.position.y=layout.office.work_height-2.5;
   const deskWhite=material(colorValue('desk','#f4f2eb'));
   const taskBlack=material('#292d2c',{roughness:.42});
-  box(desk,'54-inch desktop',0,2.456,0,24.5/12,.088,4.5,deskWhite,.035);
+  box(desk,'54-inch desktop',0,2.456,0,24.5/12,.088,4.5,oak,.035);
   for(const x of [-.85,.85])for(const z of [-2.08,2.08]){
     box(desk,'White steel leg',x,1.22,z,.095,2.42,.095,deskWhite,.013);
     box(desk,'Leveling glide',x,.042,z,.09,.054,.09,black,.01);
@@ -201,7 +201,7 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
 
   // The oval rug stays centered on the office chair.
   const officeRug=group('Oval office rug');
-  officeRug.position.set(furniture.chair[0]+.9167,.015,furniture.chair[1]-.1875);
+  officeRug.position.set(chairFootprint.position.x,.015,chairFootprint.position.z);
   const officeWeave=texture(512,512,(g,w,h)=>{
     g.fillStyle='#b7a182';g.fillRect(0,0,w,h);
     for(let k=0;k<64;k++){g.strokeStyle=k%5===0?'#a98f72':'#c5b193';g.lineWidth=k%5===0?1.3:.75;
@@ -470,8 +470,6 @@ export function buildInteriors({scene, THREE: T, layout, config}) {
   // A rear ledger supports the span across the open knee space under the whiteboard.
   box(root,'Return wall ledger',returnX,workHeight-cap-.09,layout.room[1]-.095,returnW,.18,.14,oak,.008);
   box(root,'Return worktop',returnX,workHeight-cap/2,layout.room[1]-.75,returnW,cap,1.5,oak,.008);
-  box(root,'Oak desk extension',furniture.desk[0]+furniture.desk[2]+.25,2.456,furniture.desk[1]+1.25,.5,.088,2.5,oak,.015);
-  colliders.push({id:'desk extension',x:furniture.desk[0]+furniture.desk[2],y:furniture.desk[1],w:.5,d:2.5});
   const hide=texture(256,256,(g,w,h)=>{
     const random=rng(221);g.fillStyle='#F7F1E9';g.fillRect(0,0,w,h);
     for(let i=0;i<9000;i++){

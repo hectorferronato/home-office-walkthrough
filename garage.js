@@ -150,14 +150,16 @@ export function buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box
     return new T.Vector3(0,dh+radius*Math.sin(angle),
       trackZ-radius*(1-Math.cos(angle))-Math.max(0,rise-bend));
   }
+  const doorPaint=material(config.materials.door,{roughness:.62});
+  const recessPaint=material('#dadbd6',{roughness:.7});
   const panelHeight=dh/4,panels=[];
   for(let i=0;i<4;i++){
     const panel=new T.Group();panel.name='Overhead section '+(i+1);shell.add(panel);
-    box(panel,'Steel section',-dw/2,-.493,-.055,dw,.986,.11,dark);
+    box(panel,'Steel section',-dw/2,-.493,-.055,dw,.986,.11,doorPaint);
     for(let j=0;j<4;j++){
       const width=dw/4;
-      box(panel,'Pressed panel face',-dw/2+j*width+.10,-.36,.052,width-.20,.72,.029,black);
-      box(panel,'Inset field',-dw/2+j*width+.14,-.33,.080,width-.28,.66,.015,dark);
+      box(panel,'Pressed panel face',-dw/2+j*width+.10,-.36,.052,width-.20,.72,.029,recessPaint);
+      box(panel,'Inset field',-dw/2+j*width+.14,-.33,.080,width-.28,.66,.015,doorPaint);
     }
     panels.push(panel);
   }
@@ -173,7 +175,7 @@ export function buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box
       piece.rotation.x=Math.atan2(b.z-a.z,b.y-a.y);shell.add(piece);
     }
   }
-  const sectionMarker=box(lower,'Overhead door at threshold',doorX,0,trackZ-.05,dw,.65,.10,dark);
+  const sectionMarker=box(lower,'Overhead door at threshold',doorX,0,trackZ-.05,dw,.65,.10,doorPaint);
   const headClearance=config.navigation.standingEye+.65;
   function blockingSegment(f){
     if(f*travel>=headClearance)return null;
@@ -190,12 +192,23 @@ export function buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box
     sectionMarker.visible=Boolean(blockingSegment(f));
   }
   set(0);
-  const sideDoor=material('#3d4043');
-  for(const [name,z] of [['Mechanical room',back+2.5],['Foyer',back+8.9]]){
-    box(shell,name+' jamb',W-.047,0,z-.09,.047,6.81,2.84,rail);
-    box(shell,name+' door',W-.065,.025,z,.028,6.64,2.66,sideDoor);
-    box(shell,name+' handle',W-.21,3.02,z+.22,.14,.065,.34,rail);
+  function sideOpening(name,center,width,leafCount){
+    const start=center-width/2,leafWidth=width/leafCount;
+    box(shell,name+' casing',W-.05,0,start-.12,.05,6.84,width+.24,doorPaint);
+    box(shell,name+' reveal',W-.058,.016,start-.015,.014,6.67,width+.03,dark);
+    for(let i=0;i<leafCount;i++){
+      const z=start+i*leafWidth;
+      box(shell,name+' leaf '+(i+1),W-.085,.035,z+.010,.034,6.62,leafWidth-.020,doorPaint);
+      for(const [base,height] of [[.62,1.95],[3.18,2.92]]){
+        box(shell,'Panel bevel',W-.098,base,z+.21,.016,height,leafWidth-.42,recessPaint);
+        box(shell,'Painted raised panel',W-.11,base+.045,z+.255,.015,height-.09,leafWidth-.51,doorPaint);
+      }
+      const latchZ=leafCount===2 && i===0?z+leafWidth-.23:z+.23;
+      box(shell,name+' pull',W-.22,3.04,latchZ-.06,.12,.07,.16,rail);
+    }
   }
+  sideOpening('Mechanical room',back+3.6,g.mechanicalDoorWidth,2);
+  sideOpening('Foyer',back+10.23,2.66,1);
   const emit=material('#f5f2e7',{emissive:'#fff4dc',emissiveIntensity:2});
   for(const z of [back+4.3,front-4.2]){
     box(ceiling,'Garage strip housing',W/2-.17,H-.16,z-2,.34,.16,4,dark);

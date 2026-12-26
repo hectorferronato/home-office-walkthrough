@@ -33,6 +33,19 @@ function squaredDistanceToSegment(x, y, segment) {
 async function init(){
   const [layout,config] = await Promise.all(['layout','config'].map(key=>fetchJson('./'+key+'.json')));
   const query=new URLSearchParams(location.search);
+  const mechanism=query.get('storage');
+  if(mechanism==='slider' || mechanism==='hinged'){
+    config.openings.storage.mechanism=mechanism==='slider'?'telescoping':'hinged';
+  }
+  $('storage-mechanism').value=config.openings.storage.mechanism==='telescoping'?'slider':'hinged';
+  $('storage-mechanism').onchange=()=>{
+    const next=new URL(location.href);
+    next.searchParams.set('storage',$('storage-mechanism').value);
+    next.searchParams.set('view',mode==='walk'?'overhead':mode);
+    next.searchParams.set('room',config.guest?'guest':'day');
+    if(night)next.searchParams.set('light','evening');else next.searchParams.delete('light');
+    location.assign(next);
+  };
   config.guest=query.get('room')==='guest';
   $('use').value=config.guest?'guest':'day';
   const scene = new THREE.Scene();
@@ -169,11 +182,10 @@ async function init(){
       x>(y>roomD?garage.width:roomW)-bodyRadius)return false;
     if (colliders.some(r => squaredDistanceToRectangle(x,y,r) < bodyRadius*bodyRadius)) return false;
     const leafRadius=bodyRadius+.065;
-    const overhead=architecture.doors.driveway.segment(doors.driveway.fraction);
-    if(overhead && squaredDistanceToSegment(x,y,overhead)<leafRadius**2)return false;
     if(cabinetsOpen && interiors.cabinetSegments(1).some(leaf=>squaredDistanceToSegment(x,y,leaf)<(bodyRadius+.03)**2))return false;
-    return squaredDistanceToSegment(x,y,architecture.doorSegment(fraction)) >= leafRadius*leafRadius &&
-      squaredDistanceToSegment(x,y,architecture.doors.entry.segment(doors.entry.fraction)) >= leafRadius*leafRadius;
+    return Object.entries(doors).every(([key,state])=>
+      architecture.doorEdges(key,key==='storage'?fraction:state.fraction).every(edge=>
+        squaredDistanceToSegment(x,y,edge)>=leafRadius**2));
   }
   function nearestSeat(){
     const pos = perspectiveCamera.position;
@@ -313,8 +325,9 @@ async function init(){
       const steps=Math.max(1,Math.ceil(Math.abs(delta)/.01));
       for(let i=1;i<=steps;i++){
         const next=start+delta*i/steps, pos=perspectiveCamera.position;
-        const obstruction=door.segment(next);
-        if(!fixedView() && obstruction && squaredDistanceToSegment(pos.x,pos.z,obstruction)<(bodyRadius+.065)**2){
+        const blocked=!fixedView() && architecture.doorEdges(key,next).some(edge=>
+          squaredDistanceToSegment(pos.x,pos.z,edge)<(bodyRadius+.065)**2);
+        if(blocked){
           state.moving=false;state.target=1-state.target;updateDoorButton(state);
           toast('Step clear of the '+state.label+'.');break;
         }
@@ -353,9 +366,10 @@ async function init(){
     pen.lineTo(sx+sw,sz);pen.lineTo(sx+sw,sz+sd);
     pen.lineTo(sx,sz+sd);pen.lineTo(sx,opening.end);pen.stroke();
     for(const [key,state] of Object.entries(doors)){
-      const seg=architecture.doors[key].segment(state.fraction);
-      if(!seg)continue;
-      pen.strokeStyle='#526b57';pen.lineWidth=.2;pen.beginPath();pen.moveTo(...seg.a);pen.lineTo(...seg.b);pen.stroke();
+      pen.strokeStyle='#526b57';pen.lineWidth=.2;
+      for(const seg of architecture.doorEdges(key,state.fraction)){
+        pen.beginPath();pen.moveTo(...seg.a);pen.lineTo(...seg.b);pen.stroke();
+      }
     }
     const {x,z}=perspectiveCamera.position;
     pen.translate(x,z);pen.rotate(heading);

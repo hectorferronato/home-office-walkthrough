@@ -17,9 +17,11 @@
     "storage": {
       "start": 14.25,
       "end": 16.75,
-      "hinge": 14.25,
+      "hinge": 16.75,
       "height": 6.6666667,
-      "swing": "outward"
+      "swing": "outward",
+      "mechanism": "hinged",
+      "sliderPanelWidth": 1.6666666666666667
     }
   },
   "soffit": {
@@ -98,7 +100,7 @@
       ],
       "target": [
         4.25,
-        3.29,
+        3.79,
         0.525
       ]
     },
@@ -162,6 +164,7 @@
       "centerX": 4.35,
       "centerY": 29.55
     },
-    "drivewayDepth": 10
+    "drivewayDepth": 10,
+    "mechanicalDoorWidth": 5.0
   }
 }

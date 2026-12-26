@@ -129,6 +129,53 @@ export function furnishStudy({T,root,group,box,rod,oval,cylinder,material,oak,sl
     for(const z of [rz+inset,rz+rd-inset])block(root,'Woven rug border',[rx+inset,z,rw-2*inset,.018],.062,.003,binding);
   }
 
+  const fridge=group('Compact refrigerator');
+  const {footprint:[fx,fz,fwFridge,fd],height:fridgeH}=study.mini_fridge;
+  fridge.position.set(fx+fwFridge/2,0,fz+fd/2);
+  const brushed=material('#a3a8a6',{metalness:.52,roughness:.39});
+  box(fridge,'Dark cabinet',0,fridgeH/2,.04,fwFridge,fridgeH-.06,fd-.08,slate,.045);
+  box(fridge,'Magnetic gasket',0,fridgeH/2+.06,-fd/2+.07,fwFridge-.035,fridgeH-.19,.08,black,.025);
+  box(fridge,'Stainless refrigerator door',0,fridgeH/2+.065,-fd/2+.025,fwFridge-.02,fridgeH-.19,.12,brushed,.036);
+  box(fridge,'Recessed finger pull',-fwFridge*.24,fridgeH-.21,-fd/2-.038,.59,.11,.025,black,.02);
+  for(let i=0;i<4;i++)box(fridge,'Toe grille',0,.06+.032*i,-fd/2+.045,fwFridge-.24,.012,.035,black);
+  obstacle('mini fridge',study.mini_fridge.footprint);
+
+  const plant=group('Rubber plant between sofa and shelving');
+  const {center:[plantX,plantZ],pot_diameter:diameter,height:plantH}=study.plant;
+  plant.position.set(plantX,0,plantZ);
+  const potH=diameter*1.17;
+  cylinder(plant,'Stoneware planter',0,potH/2,0,diameter/2,diameter*.38,potH,ivory,40);
+  cylinder(plant,'Planter rim',0,potH-.014,0,diameter*.515,diameter*.515,.065,linen,40);
+  cylinder(plant,'Potting soil',0,potH+.013,0,diameter*.46,diameter*.46,.025,material('#44362a'),36);
+  const stalk=material('#605b3d');
+  const leaves=['#385c41','#4c7050','#597853','#66825b'].map(color=>material(color,{side:T.DoubleSide,roughness:.54}));
+  const leafGeometry=new T.BufferGeometry();
+  // An arched blade with a raised midrib and tapered tip.
+  const points=[],uv=[],triangles=[];
+  for(let i=0;i<=12;i++){
+    const t=i/12,width=.21*Math.pow(Math.sin(Math.PI*t),.82),rise=.27*Math.sin(Math.PI*t)+.12*t;
+    for(const side of [-1,0,1]){
+      points.push(side*width,rise-(side?width*.35:0),t);uv.push((side+1)/2,t);
+    }
+    if(i){const k=i*3;triangles.push(k-3,k,k-2,k,k+1,k-2,k-2,k+1,k-1,k+1,k+2,k-1);}
+  }
+  leafGeometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  leafGeometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));leafGeometry.setIndex(triangles);leafGeometry.computeVertexNormals();
+  const sprout=rng(61);
+  for(let b=0;b<3;b++){
+    const angle=b*2.1,tipX=.22*Math.sin(angle),tipZ=.22*Math.cos(angle);
+    const base=[.08*Math.sin(angle),potH,.08*Math.cos(angle)],tip=[tipX,plantH-.26-b*.31,tipZ];
+    rod(plant,'Lignified stem',base,tip,.018,stalk);
+    for(let i=0;i<7;i++){
+      const t=.25+i*.118,y=base[1]+(tip[1]-base[1])*t;
+      const leaf=new T.Mesh(leafGeometry,leaves[(i+b)%leaves.length]);
+      leaf.name='Rubber plant leaf';leaf.position.set(base[0]+(tipX-base[0])*t,y,base[2]+(tipZ-base[2])*t);
+      leaf.rotation.y=angle+i*2.4;leaf.rotation.x=-.18-sprout()*.32;
+      leaf.scale.setScalar(.51+.21*(1-t)+.10*sprout());leaf.castShadow=true;plant.add(leaf);
+    }
+  }
+  obstacle('plant pot',[plantX-diameter/2,plantZ-diameter/2,diameter,diameter]);
+
   const gallery=group('Play area photo gallery');
   const frames=study.photo_frames,[fw,fh]=frames.outer_size;
   const loader=new T.TextureLoader();
@@ -138,8 +185,8 @@ export function furnishStudy({T,root,group,box,rod,oval,cylinder,material,oak,sl
     box(gallery,'Ivory photo mount',.093,y,z,.022,fh-.105,fw-.105,ivory);
     const photo=loader.load(new URL('./assets/'+frames.photos[i],import.meta.url).href);
     photo.colorSpace=T.SRGBColorSpace;photo.anisotropy=4;
-    const print=new T.Mesh(new T.PlaneGeometry(fw-.39,fh-.39),material('#ffffff',{map:photo,roughness:.95}));
-    print.name=frames.photos[i];print.position.set(.108,y,z);print.rotation.y=Math.PI/2;gallery.add(print);
+    const print=new T.Mesh(new T.PlaneGeometry(fw-.34,fw-.34),material('#ffffff',{map:photo,roughness:.95}));
+    print.name=frames.photos[i];print.position.set(.108,y+.06,z);print.rotation.y=Math.PI/2;gallery.add(print);
   });
   const sofaShadow=group('Shadow below sofa');sofaShadow.position.set(sx,0,back-d/2);
   shadow(sofaShadow,w+.5,d+.34,.066);
