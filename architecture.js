@@ -1,5 +1,6 @@
 // Plan coordinates are feet from the inside rear-left corner. Three.js uses (x, height, planY).
 import * as THREE from './vendor/three.module.js';
+import { buildGarage } from './garage.js';
 
 const floorSwatch = new URL('./assets/greige-plank.jpg', import.meta.url).href;
 const mat = (color, roughness = 0.82, more = {}) =>
@@ -146,17 +147,8 @@ export function buildArchitecture({scene,layout,config={}}) {
   surface('Continuous greige plank office floor',0,outerY,outerX,D-outerY,vinyl);
   surface('Storage existing concrete',sx,sy,sw,sd,concrete);
   surface('Storage door threshold',outerX,storage.start,wallT,storage.end-storage.start,concrete);
-  surface('Retained garage entry threshold',entry.start-.5,D,entry.end-entry.start+1,1.7,concrete);
-  // The retained garage is outside the visualization. A return gives the doorway plausible depth.
-  const entranceReturn=group('Retained parking side of doorway',shell);
-  const garageGrey=mat('#a5a29a');
-  for(const x of [entry.start-.52,entry.end+.34]) {
-    box(entranceReturn,'Garage threshold return',x,.01,D+wallT,.18,H,1.18,garageGrey);
-    colliders.push({name:'Garage threshold return',x,y:D+wallT,w:.18,d:1.18});
-  }
-  box(entranceReturn,'Retained garage ceiling at threshold',entry.start-.52,H,D+wallT,entry.end-entry.start+1.04,.18,1.18,ceilingPaint);
-  // Limit the unmodeled retained-garage vista from inside to a quiet darkened reveal.
-  box(entranceReturn,'Unmodeled retained garage beyond threshold',entry.start-.52,0,D+1.69,entry.end-entry.start+1.04,H,.08,mat('#807c72'),false);
+  surface('Garage personnel threshold',entry.start,D,entry.end-entry.start,wallT,concrete);
+  buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box,colliders});
 
   // White painted skirtings stop at the openings.
   const skirting=(x,y,w,d)=>box(shell,'Painted baseboard',x,0,y,w,.33,d,casing,false);
@@ -198,32 +190,29 @@ export function buildArchitecture({scene,layout,config={}}) {
     }
     return door;
   }
-  const entryHinge=hingeAt(entry);
-  const entryDoor=paintedLeaf(shell,'Garage-to-office door • fully open',entry.end-entry.start-.025,entry.height);
-  entryDoor.position.set(entryHinge,0,D);entryDoor.rotation.y=Math.PI/2;
-  colliders.push({name:'Open garage entry leaf',x:entryHinge-.06,y:D-(entry.end-entry.start),w:.12,d:entry.end-entry.start});
-  box(lower,'Garage-to-office leaf section',entryHinge-.065,0,D-(entry.end-entry.start),.13,.68,entry.end-entry.start,casing);
-  const storageLeaf=paintedLeaf(shell,'Operable storage door',storage.end-storage.start-.025,storage.height);
-  const storeHinge=hingeAt(storage);
+  function hingedDoor(name,opening,x,z,closedAngle,openAngle) {
+    const length=opening.end-opening.start;
+    const leaf=paintedLeaf(shell,name,length-.025,opening.height);
+    const slice=group(name+' • cutaway',lower);
+    leaf.position.set(x,0,z);slice.position.copy(leaf.position);
+    box(slice,'Door section',0,0,-.065,length,.68,.13,casing);
+    const angle=f=>THREE.MathUtils.lerp(closedAngle,openAngle,THREE.MathUtils.clamp(f,0,1));
+    return {
+      set(f){leaf.rotation.y=slice.rotation.y=angle(f);},
+      segment(f){return {a:[x,z],b:[x+Math.cos(angle(f))*length,z-Math.sin(angle(f))*length]};}
+    };
+  }
+  const entryHinge=hingeAt(entry),storeHinge=hingeAt(storage);
+  const entryRight=entryHinge===entry.end,storageFront=storeHinge===storage.end;
   const inward=storage.swing==='inward';
-  const hingeX=inward?sx:outerX;
-  storageLeaf.position.set(hingeX,0,storeHinge);
-  const doorSlice=group('Operable storage leaf • cutaway',lower);doorSlice.position.copy(storageLeaf.position);
-  box(doorSlice,'Storage leaf section',0,0,-.07,storage.end-storage.start,.68,.14,casing);
-  function storageAngle(fraction) {
-    const travel=THREE.MathUtils.clamp(fraction,0,1)*Math.PI/2;
-    return Math.PI/2+(inward?-travel:travel);
-  }
-  function doorSegment(frac) {
-    const angle=storageAngle(frac);
-    const length=storage.end-storage.start;
-    return {a:[hingeX,storeHinge],b:[hingeX+Math.cos(angle)*length,storeHinge-Math.sin(angle)*length]};
-  }
-  function setDoor(fraction) {
-    const ang=storageAngle(fraction);
-    storageLeaf.rotation.y=ang;doorSlice.rotation.y=ang;
-  }
-  setDoor(0);
+  const doors={
+    entry:hingedDoor('Garage personnel door',entry,entryHinge,D+wallT,entryRight?Math.PI:0,entryRight?Math.PI-THREE.MathUtils.degToRad(entry.openDegrees??90):THREE.MathUtils.degToRad(entry.openDegrees??90)),
+    storage:hingedDoor('Storage door',storage,inward?sx:outerX,storeHinge,
+      storageFront?Math.PI/2:-Math.PI/2,inward?0:(storageFront?Math.PI:-Math.PI))
+  };
+  const setDoor=f=>doors.storage.set(f);
+  const doorSegment=f=>doors.storage.segment(f);
+  doors.entry.set(1);setDoor(0);
   // White six-lite upper sash.
   const rearLeaf=group('Existing 2868 glazed yard door',shell);
   const rw=rear.end-rear.start, rearY=-.205;
@@ -315,5 +304,5 @@ export function buildArchitecture({scene,layout,config={}}) {
     fittings.visible=!overhead;rings.visible=overhead;exterior.visible=!overhead;lighting();
   }
   setOverhead(false);
-  return {setNight,setOverhead,setDoor,doorSegment,colliders,fixtures};
+  return {setNight,setOverhead,setDoor,doorSegment,doors,colliders,fixtures};
 }

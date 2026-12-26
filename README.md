@@ -21,3 +21,9 @@ Push this repository to GitHub. In **Settings → Pages**, choose **Deploy from 
 ## Licenses
 
 The project uses the MIT license in LICENSE. Three.js and its bundled helpers use the license in vendor/THREE-LICENSE.txt. Image credits are in assets/PHOTO-CREDITS.md.
+
+## Garage and door swings
+
+Select **Garage** to stand inside the personnel entry and look toward the parked white crossover. The connecting door is hinged on the storage side, on the garage face of the partition. Its modeled 80° stop clears the outward-swinging storage leaf. The storage door is hinged on the yard-side jamb. Both buttons work independently. The driveway overhead door is shown closed. Swipe the bottom control strip sideways or tab between its buttons.
+
+The retained bay is 10 ft 3 in wide. The front wall is at plan Y = 39 ft, leaving approximately 19 ft 2½ in of clear parking depth beyond the modeled 6 in partition. The 8 × 7 ft overhead door, black walls and ceiling, gray flake epoxy, and white electric crossover are modeled in feet. The original unbadged vehicle approximates a Model Y at 189 in long and 84 in across the mirrors. Side-door offsets, lighting, flat slab and vehicle shape are visual estimates. Edit garage dimensions and parking position in config.json.

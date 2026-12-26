@@ -4,8 +4,9 @@
     "entry": {
       "start": 7,
       "end": 10,
-      "hinge": 7,
-      "height": 6.6666667
+      "hinge": 10,
+      "height": 6.6666667,
+      "openDegrees": 80
     },
     "rear": {
       "start": 10.6666667,
@@ -16,9 +17,9 @@
     "storage": {
       "start": 14.25,
       "end": 16.75,
-      "hinge": 16.75,
+      "hinge": 14.25,
       "height": 6.6666667,
-      "swing": "inward"
+      "swing": "outward"
     }
   },
   "soffit": {
@@ -56,7 +57,7 @@
       "eye": [
         8.17,
         5.42,
-        18.871666666666666
+        20.85
       ],
       "target": [
         10.35,
@@ -113,11 +114,40 @@
         16.1
       ],
       "fov": 68
+    },
+    "garage": {
+      "eye": [
+        9.32,
+        5.42,
+        20.62
+      ],
+      "target": [
+        4.48,
+        1.96,
+        25.7
+      ],
+      "fov": 81
     }
   },
   "yogaView": {
     "offsetFromAisleEdge": 0.44,
     "downwardTiltDegrees": 26,
     "verticalFov": 82
+  },
+  "garage": {
+    "width": 10.25,
+    "frontWallY": 39,
+    "overheadOpening": [
+      8,
+      7
+    ],
+    "vehicle": {
+      "width": 6.35,
+      "mirrorWidth": 7,
+      "length": 15.75,
+      "height": 5.33,
+      "centerX": 4.35,
+      "centerY": 29.55
+    }
   }
 }

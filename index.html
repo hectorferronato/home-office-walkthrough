@@ -41,9 +41,10 @@
   <div id="dpad" aria-label="Move through the room"><button type="button" class="forward" data-walk="KeyW" aria-label="Walk forward"><svg><use href="#i-up"/></svg></button><button type="button" class="left" data-walk="KeyA" aria-label="Step left"><svg><use href="#i-up"/></svg></button><button type="button" class="back" data-walk="KeyS" aria-label="Walk backward"><svg><use href="#i-up"/></svg></button><button type="button" class="right" data-walk="KeyD" aria-label="Step right"><svg><use href="#i-up"/></svg></button></div>
   <button type="button" id="seat-action" hidden>Sit at desk</button>
  </section>
- <nav class="dock" aria-label="Viewpoints and storage door">
+ <nav class="dock" aria-label="Viewpoints and doors">
   <div class="views-section"><span class="eyebrow dock-label">Viewpoint</span><div class="views" role="group" aria-label="Saved viewpoints">
    <button id="entry" data-view="entry" aria-pressed="true"><svg><use href="#i-entry"/></svg>Entry</button>
+   <button id="garage" data-view="garage" aria-pressed="false"><svg><use href="#i-entry"/></svg>Garage</button>
    <button id="chair" data-view="chair" aria-pressed="false"><svg><use href="#i-chair"/></svg>Desk chair</button>
    <button id="room" data-view="room" title="Swivel from the desk toward the sleeper sofa, TV and gym" aria-pressed="false"><svg><use href="#i-chair"/></svg>Desk to sofa</button>
    <button id="studio" data-view="studio" title="See the office built-ins and whiteboard" aria-pressed="false"><svg><use href="#i-plan"/></svg>Built-ins</button>
@@ -53,6 +54,7 @@
    <button id="yoga" data-view="yoga" title="Stand on the yoga mat and face the wide gym mirror" aria-pressed="false"><svg><use href="#i-focus"/></svg>Yoga mat</button>
    <button id="overhead" aria-label="Overhead cutaway" title="Overhead cutaway" data-view="overhead" aria-pressed="false"><svg><use href="#i-plan"/></svg><span>Overhead<span class="extended-label"> cutaway</span></span></button>
   </div></div>
+  <button type="button" class="door-button" id="entry-door" aria-pressed="true"><svg><use href="#i-door"/></svg><span>Close garage entry</span></button>
   <button type="button" class="door-button" id="door" aria-pressed="false"><svg><use href="#i-door"/></svg><span id="door-label">Open storage door</span></button>
  </nav>
 </main>
