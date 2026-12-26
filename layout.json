@@ -1,0 +1,225 @@
+{
+  "units": "feet",
+  "origin": "Inside rear-left corner; x right; y toward garage. Furniture outlines are design intent, not a survey.",
+  "furniture": {
+    "desk": [
+      4.700011105643045,
+      13.31257086614173,
+      2.0416667650918634,
+      4.5
+    ],
+    "sideboard": [
+      0.7000111056430454,
+      17.791666666666668,
+      4.0,
+      1.5
+    ],
+    "backdrop": [
+      0,
+      11.895904199475064,
+      1,
+      7.333333333333333
+    ],
+    "chair": [
+      2.333333333333333,
+      14.56257086614173,
+      2.0,
+      2.0
+    ],
+    "corner": [
+      4.700011105643045,
+      17.81257086614173,
+      2.0416667650918634,
+      1.4790958005249362
+    ]
+  },
+  "chair_faces": "right / storage (positive x)",
+  "room": [
+    18.6666667,
+    19.291666666666668
+  ],
+  "storage_clear": [
+    10.750000033333333,
+    14.041666666666668,
+    7.916666666666667,
+    5.25
+  ],
+  "new_lights": [
+    [
+      3.75,
+      3.45
+    ],
+    [
+      14.75,
+      3.45
+    ],
+    [
+      3.75,
+      9.25
+    ],
+    [
+      15.35,
+      9.25
+    ],
+    [
+      5.55,
+      14.65
+    ],
+    [
+      11.45,
+      14.65
+    ]
+  ],
+  "existing_light": [
+    9.33335,
+    9.25
+  ],
+  "office": {
+    "work_height": 2.5,
+    "shelf_width": 2,
+    "shelf_tops": [
+      2.5,
+      3.78,
+      5.04,
+      6.94,
+      9
+    ],
+    "panel_height": 9,
+    "webcam_offset": [
+      0.644,
+      4.27,
+      0
+    ],
+    "webcam_horizontal_fov": 60,
+    "wall_finish": "Charcoal long walls, garage partition and room-facing storage enclosure. White room doors, casings and baseboards. Sherwin-Williams Clary Sage SW 6178 rear TV wall and greige plank floor.",
+    "cabinet_finish": "#393C3D",
+    "whiteboard": {
+      "center_x": 3.97,
+      "center_height": 4.75,
+      "width": 4,
+      "height": 2.5
+    }
+  },
+  "furniture_note": "The caramel sleeper faces the rear TV. A 7 ft wide × 6 ft deep slate-blue rug and three framed photographs define the play area. The freestanding crossover faces into the room from the right wall. A compact yoga mat lies between the crossover and the treadmill, parked diagonally at the storage corner and aimed at the TV. The office has ceiling-height display towers, an open knee space under the return and two charcoal printer cabinets. A dry-erase board sits above the oak return. Three matching gym-mirror panels form a 12 ft wide × 4 ft high band on the right wall, centered on the yoga mat and starting 24 in above the floor. The rug stops before the central aisle and reaches beneath the front sofa feet.",
+  "family": {
+    "units": "feet; plan rectangles are [x from left wall, y from yard, width, depth]. The 3D vertical axis is height.",
+    "mat": [
+      0.2,
+      1.5,
+      7,
+      6
+    ],
+    "toy": [
+      0.3,
+      0.17,
+      2.3,
+      1.12
+    ],
+    "ender_bay": [
+      0,
+      17.125,
+      2.25,
+      2.1666666666666665
+    ],
+    "paper_bay": [
+      0,
+      11.895904196666667,
+      1.8333333333333333,
+      2
+    ],
+    "tv_center": [
+      4.25,
+      3.29,
+      0.525
+    ],
+    "treadmill": {
+      "center": [
+        16.07206,
+        11.00467
+      ],
+      "width": 2.3,
+      "length": 4.6,
+      "yaw_degrees": 48.5,
+      "console_height": 3.75
+    },
+    "aisle": [
+      7.25,
+      3.2,
+      3,
+      10
+    ],
+    "sleeper": {
+      "back_center": [
+        3.88,
+        9.8
+      ],
+      "inches": {
+        "width": 72,
+        "depth_closed": 36,
+        "depth_open": 90,
+        "height": 30,
+        "mattress_width": 60,
+        "mattress_length": 72,
+        "mattress_top": 21
+      }
+    },
+    "crossover": {
+      "footprint": [
+        16.0366667,
+        0.11,
+        2.5,
+        4.3
+      ],
+      "height": 6.75,
+      "pull_area": [
+        13.286666700000001,
+        0.11,
+        2.75,
+        4.3
+      ]
+    },
+    "pouf": [
+      4.15,
+      1.36,
+      1.45
+    ],
+    "train_center": [
+      3.45,
+      4.9
+    ],
+    "tv_swivel_degrees": 9,
+    "yoga_mat": [
+      16.55,
+      4.52,
+      2,
+      5.25
+    ],
+    "photo_frames": {
+      "centers_y": [
+        2.75,
+        4.75,
+        6.75
+      ],
+      "center_height": 4.65,
+      "outer_size": [
+        1.65,
+        1.65
+      ],
+      "photos": [
+        "earthrise.jpg",
+        "footprint.jpg",
+        "earth.jpg"
+      ]
+    },
+    "gym_mirror": {
+      "center_y": 7.145,
+      "center_height": 4,
+      "width": 12,
+      "height": 4,
+      "panels": 3,
+      "seam_inches": 0.125
+    }
+  },
+  "lighting_note": "Seven modeled fixtures. The fixture at (11.45, 14.65) ft is inside storage.",
+  "storage_note": "The door opens into storage. Clear dimensions are approximate."
+}
