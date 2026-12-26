@@ -148,7 +148,7 @@ export function buildArchitecture({scene,layout,config={}}) {
   surface('Storage existing concrete',sx,sy,sw,sd,concrete);
   surface('Storage door threshold',outerX,storage.start,wallT,storage.end-storage.start,concrete);
   surface('Garage personnel threshold',entry.start,D,entry.end-entry.start,wallT,concrete);
-  buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box,colliders});
+  const drivewayDoor=buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box,colliders});
 
   // White painted skirtings stop at the openings.
   const skirting=(x,y,w,d)=>box(shell,'Painted baseboard',x,0,y,w,.33,d,casing,false);
@@ -206,6 +206,7 @@ export function buildArchitecture({scene,layout,config={}}) {
   const entryRight=entryHinge===entry.end,storageFront=storeHinge===storage.end;
   const inward=storage.swing==='inward';
   const doors={
+    driveway:drivewayDoor,
     entry:hingedDoor('Garage personnel door',entry,entryHinge,D+wallT,entryRight?Math.PI:0,entryRight?Math.PI-THREE.MathUtils.degToRad(entry.openDegrees??90):THREE.MathUtils.degToRad(entry.openDegrees??90)),
     storage:hingedDoor('Storage door',storage,inward?sx:outerX,storeHinge,
       storageFront?Math.PI/2:-Math.PI/2,inward?0:(storageFront?Math.PI:-Math.PI))

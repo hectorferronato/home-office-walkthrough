@@ -70,10 +70,10 @@ dialog{color:var(--ink);background:#fafaf4;border:1px solid var(--line);border-r
 @media(max-width:850px){.masthead{flex-wrap:wrap}.header-tools{gap:8px;flex-wrap:wrap}.dock{align-items:center}.views{flex-wrap:wrap}}
 @media(max-width:620px){.masthead{padding:6px 10px}.header-tools{width:100%;display:grid;grid-template-columns:minmax(125px,1fr) auto auto;gap:4px}.study-select{min-width:0}.study-select select{min-width:0;width:100%;padding:4px 0}.segmented button{padding:4px}.segmented button span{display:none}.dock .views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.views button{min-height:26px}}
 
-:is(#cabinets,#figure){position:absolute;top:61px;left:clamp(12px,2.3vw,36px);padding:8px 12px;border-radius:6px;border:1px solid #c3c8bb;background:#fafbf4ed;color:var(--ink);font-size:.76rem}
-:is(#cabinets,#figure):hover{background:white}
+:is(#cabinets,#figure,#driveway-action){position:absolute;top:61px;left:clamp(12px,2.3vw,36px);padding:8px 12px;border-radius:6px;border:1px solid #c3c8bb;background:#fafbf4ed;color:var(--ink);font-size:.76rem}
+:is(#cabinets,#figure,#driveway-action):hover{background:white}
 @media(min-width:621px) and (max-width:1100px){.views{flex-wrap:wrap}.views button{padding-inline:6px}}
-@media(max-width:620px){.views{grid-template-columns:repeat(4,minmax(0,1fr))}:is(#cabinets,#figure){top:47px;font-size:.67rem}}
+@media(max-width:620px){.views{grid-template-columns:repeat(4,minmax(0,1fr))}:is(#cabinets,#figure,#driveway-action){top:47px;font-size:.67rem}}
 
 /* A single horizontal rail keeps every control reachable at short viewport heights. */
 body{min-height:0}

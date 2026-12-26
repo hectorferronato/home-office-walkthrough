@@ -86,6 +86,7 @@ async function init(){
   let camera = perspectiveCamera, mode = 'entry', heading = 0, pitch = 0, night = false;
   let cabinetsOpen=false;
   const doors={
+    driveway:{fraction:0,target:0,button:$('driveway-door'),label:'overhead door'},
     storage:{fraction:0,target:0,button:$('door'),label:'storage door'},
     entry:{fraction:1,target:1,button:$('entry-door'),label:'garage entry'}
   };
@@ -141,10 +142,11 @@ async function init(){
     miniDirty = true;invalidate(true);
     canvas.focus({preventScroll:true});
   }
+  const planDepth=config.garage.frontWallY+config.garage.drivewayDepth;
   function fitPlan(){
     const aspect=Math.max(.1,viewport.clientWidth / Math.max(1,viewport.clientHeight));
-    const centerX=roomW/2,centerZ=config.garage.frontWallY/2;
-    const halfH=Math.max((config.garage.frontWallY+3.5)/2,(roomW+3.5)/(2*aspect));
+    const centerX=roomW/2,centerZ=planDepth/2;
+    const halfH=Math.max((planDepth+3.5)/2,(roomW+3.5)/(2*aspect));
     planCamera.top=halfH; planCamera.bottom=-halfH; planCamera.left=-halfH*aspect; planCamera.right=halfH*aspect;
     planCamera.position.set(centerX,50,centerZ);
     planCamera.lookAt(centerX,0,centerZ);
@@ -163,10 +165,12 @@ async function init(){
   }
   function clearAt(x,y,fraction=doors.storage.fraction){
     const garage=config.garage;
-    if(x<bodyRadius || y<bodyRadius || y>garage.frontWallY-bodyRadius ||
+    if(x<bodyRadius || y<bodyRadius || y>planDepth-bodyRadius ||
       x>(y>roomD?garage.width:roomW)-bodyRadius)return false;
     if (colliders.some(r => squaredDistanceToRectangle(x,y,r) < bodyRadius*bodyRadius)) return false;
     const leafRadius=bodyRadius+.065;
+    const overhead=architecture.doors.driveway.segment(doors.driveway.fraction);
+    if(overhead && squaredDistanceToSegment(x,y,overhead)<leafRadius**2)return false;
     if(cabinetsOpen && interiors.cabinetSegments(1).some(leaf=>squaredDistanceToSegment(x,y,leaf)<(bodyRadius+.03)**2))return false;
     return squaredDistanceToSegment(x,y,architecture.doorSegment(fraction)) >= leafRadius*leafRadius &&
       squaredDistanceToSegment(x,y,architecture.doors.entry.segment(doors.entry.fraction)) >= leafRadius*leafRadius;
@@ -186,8 +190,12 @@ async function init(){
     $('figure').textContent=showFigure?'Hide scale figure':'Show scale figure';
   }
   $('figure').onclick=()=>{showFigure=!showFigure;syncFigure();invalidate()};
+  function showDrivewayAction(){
+    const closeToDoor=Math.abs(perspectiveCamera.position.z-config.garage.frontWallY)<6;
+    $('driveway-action').hidden=mode!=='driveway' && !(mode==='walk' && closeToDoor);
+  }
   function refreshUI(){
-    syncFigure();
+    syncFigure();showDrivewayAction();
     viewButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
     $('cabinets').hidden=!['studio','webcam','chair','overhead'].includes(mode);
     const seated = seatedView(mode);
@@ -251,7 +259,7 @@ async function init(){
         if(mode==='yoga'){perspectiveCamera.fov=fieldOfView;perspectiveCamera.updateProjectionMatrix()}
         mode='walk';movedSincePreset=true;refreshUI();
       }
-      miniDirty=true;refreshSeat();invalidate();
+      miniDirty=true;refreshSeat();showDrivewayAction();invalidate();
     }
   }
   function aim(dx,dy){
@@ -286,6 +294,10 @@ async function init(){
   function updateDoorButton(state){
     state.button.querySelector('span').textContent=(state.target?'Close ':'Open ')+state.label;
     state.button.setAttribute('aria-pressed',String(Boolean(state.target)));
+    if(state===doors.driveway){
+      $('driveway-action').textContent=state.button.querySelector('span').textContent;
+      $('driveway-action').setAttribute('aria-pressed',String(Boolean(state.target)));
+    }
   }
   function toggleDoor(key='storage'){
     const state=doors[key];
@@ -296,13 +308,15 @@ async function init(){
     for(const [key,state] of Object.entries(doors)){
       if(!state.moving)continue;
       const door=architecture.doors[key];
-      const start=state.fraction,delta=THREE.MathUtils.clamp(state.target-start,-dt*1.3,dt*1.3);
+      const start=state.fraction,step=dt*(key==='driveway' ? .38 : 1.3);
+      const delta=THREE.MathUtils.clamp(state.target-start,-step,step);
       const steps=Math.max(1,Math.ceil(Math.abs(delta)/.01));
       for(let i=1;i<=steps;i++){
         const next=start+delta*i/steps, pos=perspectiveCamera.position;
-        if(!fixedView() && squaredDistanceToSegment(pos.x,pos.z,door.segment(next))<(bodyRadius+.065)**2){
+        const obstruction=door.segment(next);
+        if(!fixedView() && obstruction && squaredDistanceToSegment(pos.x,pos.z,obstruction)<(bodyRadius+.065)**2){
           state.moving=false;state.target=1-state.target;updateDoorButton(state);
-          toast('Step clear of the '+state.label+' swing.');break;
+          toast('Step clear of the '+state.label+'.');break;
         }
         state.fraction=next;
       }
@@ -311,12 +325,17 @@ async function init(){
     }
   }
   function drawMap(){
-    const size=map.width, pad=12, s=(size-2*pad)/Math.max(roomW,config.garage.frontWallY);
+    const size=map.width, pad=12, s=(size-2*pad)/Math.max(roomW,planDepth);
     pen.clearRect(0,0,size,size);pen.save();pen.translate((size-roomW*s)/2,pad);pen.scale(s,s);
     pen.strokeStyle='#788471';pen.lineWidth=.31;pen.fillStyle='#eef0e6';pen.fillRect(0,0,roomW,roomD);pen.strokeRect(0,0,roomW,roomD);
     pen.fillStyle='#c9ccca';pen.fillRect(0,roomD,config.garage.width,config.garage.frontWallY-roomD);
     pen.strokeRect(0,roomD,config.garage.width,config.garage.frontWallY-roomD);
-    const v=config.garage.vehicle;
+    const garage=config.garage;
+    pen.fillStyle='#d9dcd5';pen.fillRect(0,garage.frontWallY,garage.width,garage.drivewayDepth);
+    const doorWidth=garage.overheadOpening[0],jamb=(garage.width-doorWidth)/2;
+    pen.strokeStyle='#d9dcd5';pen.lineWidth=.42;pen.beginPath();
+    pen.moveTo(jamb,garage.frontWallY);pen.lineTo(jamb+doorWidth,garage.frontWallY);pen.stroke();
+    const v=garage.vehicle;
     pen.fillStyle='#fafafa';pen.fillRect(v.centerX-v.width/2,v.centerY-v.length/2,v.width,v.length);
     pen.strokeStyle='#eef0e6';pen.lineWidth=.39;
     const entry = config.openings.entry;
@@ -335,6 +354,7 @@ async function init(){
     pen.lineTo(sx,sz+sd);pen.lineTo(sx,opening.end);pen.stroke();
     for(const [key,state] of Object.entries(doors)){
       const seg=architecture.doors[key].segment(state.fraction);
+      if(!seg)continue;
       pen.strokeStyle='#526b57';pen.lineWidth=.2;pen.beginPath();pen.moveTo(...seg.a);pen.lineTo(...seg.b);pen.stroke();
     }
     const {x,z}=perspectiveCamera.position;
@@ -349,7 +369,7 @@ async function init(){
     move(dt);animateDoors(dt);
     if(!fixedView()&&(miniDirty||lastMapHeading!==heading))drawMap();
     if(needsRender){needsRender=false;renderer.render(scene,camera)}
-    if(keys.size || doors.storage.moving || doors.entry.moving) requestFrame();
+    if(keys.size || Object.values(doors).some(state=>state.moving)) requestFrame();
   }
   const dock=document.querySelector('.dock');
   dock.addEventListener('wheel',event=>{
@@ -382,7 +402,11 @@ async function init(){
   }
   $('use').onchange=()=>switchSleeper($('use').value==='guest');
   $('sofa').disabled=config.guest;
-  $('day').onclick=()=>setLighting(false);$('night').onclick=()=>setLighting(true);for(const [key,state] of Object.entries(doors))state.button.onclick=()=>toggleDoor(key);
+  $('day').onclick=()=>setLighting(false);$('night').onclick=()=>setLighting(true);for(const [key,state] of Object.entries(doors))state.button.onclick=event=>{
+    toggleDoor(key);
+    if(event.detail)canvas.focus({preventScroll:true});
+  };
+  $('driveway-action').onclick=()=>{toggleDoor('driveway');canvas.focus({preventScroll:true})};
   $('seat-action').onclick=useSeat;
   $('help').onclick=()=>{keys.clear();$('guide').showModal()};
   $('close-help').onclick=()=>$('guide').close();
@@ -426,7 +450,7 @@ async function init(){
   $('loading').hidden = true;
   window.walkthrough={
     scene,renderer,architecture,interiors,views,layout,config,get camera(){return camera},
-    getState:()=>({mode,cabinetsOpen,position:camera.position.toArray(),heading,pitch,night,door:doors.storage.fraction,doorFraction:doors.storage.fraction,doorTarget:doors.storage.target,movingDoor:Boolean(doors.storage.moving),garageDoor:doors.entry.fraction,views,fixtures:architecture.fixtures,colliders,bodyRadius}),
+    getState:()=>({mode,cabinetsOpen,position:camera.position.toArray(),heading,pitch,night,door:doors.storage.fraction,doorFraction:doors.storage.fraction,doorTarget:doors.storage.target,movingDoor:Boolean(doors.storage.moving),garageDoor:doors.entry.fraction,drivewayDoor:doors.driveway.fraction,views,fixtures:architecture.fixtures,colliders,bodyRadius}),
     setView:takeView,setNight:setLighting,toggleDoor,canStandAt:clearAt,
   };
   ready=true;invalidate(true);

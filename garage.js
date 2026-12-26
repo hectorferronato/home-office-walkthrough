@@ -127,19 +127,69 @@ export function buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box
   }
   wall('Left garage wall',-wallT,back,wallT,depth);
   wall('Service-side garage wall',W,back,wallT,depth);
-  wall('Driveway wall',-wallT,front,W+2*wallT,wallT);
+  const [dw,dh]=g.overheadOpening,doorX=(W-dw)/2;
+  wall('Driveway left jamb',-wallT,front,doorX+wallT,wallT);
+  wall('Driveway right jamb',doorX+dw,front,W-doorX-dw+wallT,wallT);
+  box(shell,'Driveway header',doorX,dh,front,dw,H-dh,wallT,black);
+  const apron=material('#adb0ac',{roughness:.95});
+  box(root,'Driveway apron',0,-.15,front,W,.15,g.drivewayDepth,apron);
+  for(const z of [front+wallT,front+g.drivewayDepth/2]){
+    box(root,'Concrete joint',0,.001,z,W,.002,.018,dark,false);
+  }
   box(ceiling,'Black garage ceiling',0,H,back,W,.16,depth,black);
   for(const [x,w] of [[0,entry.start],[entry.end,W-entry.end]]){
     box(shell,'Black partition finish',x,0,back,w,H,.012,black);
   }
   box(shell,'Black header',entry.start,entry.height,back,entry.end-entry.start,H-entry.height,.012,black);
-  const [dw,dh]=g.overheadOpening,doorX=(W-dw)/2;
-  for(let i=0;i<4;i++)
-    box(shell,'Sectional overhead door panel',doorX,i*dh/4+.015,front-.10,dw,dh/4-.03,.1,dark);
-  for(const x of [doorX-.10,doorX+dw+.02]){
-    box(shell,'Vertical door track',x,0,front-.19,.075,dh,.08,rail);
-    box(ceiling,'Horizontal door track',x,dh+.17,front-dh,.075,.09,dh,rail);
+  // Roll the section joints up the vertical track, around its radius and under the ceiling.
+  const trackZ=front-.095,radius=Math.min(1.15,H-dh-.25),bend=radius*Math.PI/2;
+  function joint(distance){
+    const rise=distance-dh;
+    if(rise<=0)return new T.Vector3(0,distance,trackZ);
+    const angle=Math.min(rise/radius,Math.PI/2);
+    return new T.Vector3(0,dh+radius*Math.sin(angle),
+      trackZ-radius*(1-Math.cos(angle))-Math.max(0,rise-bend));
   }
+  const panelHeight=dh/4,panels=[];
+  for(let i=0;i<4;i++){
+    const panel=new T.Group();panel.name='Overhead section '+(i+1);shell.add(panel);
+    box(panel,'Steel section',-dw/2,-.493,-.055,dw,.986,.11,dark);
+    for(let j=0;j<4;j++){
+      const width=dw/4;
+      box(panel,'Pressed panel face',-dw/2+j*width+.10,-.36,.052,width-.20,.72,.029,black);
+      box(panel,'Inset field',-dw/2+j*width+.14,-.33,.080,width-.28,.66,.015,dark);
+    }
+    panels.push(panel);
+  }
+  const travel=dh+bend;
+  for(const x of [doorX-.055,doorX+dw+.055]){
+    const path=[joint(0),joint(dh)];
+    for(let i=1;i<=12;i++)path.push(joint(dh+bend*i/12));
+    path.push(joint(travel+dh+.25));
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],length=a.distanceTo(b);
+      const piece=new T.Mesh(new T.BoxGeometry(.065,length+.012,.07),rail);
+      piece.position.lerpVectors(a,b,.5);piece.position.x=x;
+      piece.rotation.x=Math.atan2(b.z-a.z,b.y-a.y);shell.add(piece);
+    }
+  }
+  const sectionMarker=box(lower,'Overhead door at threshold',doorX,0,trackZ-.05,dw,.65,.10,dark);
+  const headClearance=config.navigation.standingEye+.65;
+  function blockingSegment(f){
+    if(f*travel>=headClearance)return null;
+    return {a:[doorX,trackZ],b:[doorX+dw,trackZ]};
+  }
+  function set(f){
+    const offset=f*travel;
+    panels.forEach((panel,i)=>{
+      const a=joint(offset+i*panelHeight),b=joint(offset+(i+1)*panelHeight);
+      panel.position.lerpVectors(a,b,.5);panel.position.x=W/2;
+      panel.rotation.x=Math.atan2(b.z-a.z,b.y-a.y);
+      panel.scale.y=a.distanceTo(b);
+    });
+    sectionMarker.visible=Boolean(blockingSegment(f));
+  }
+  set(0);
   const sideDoor=material('#3d4043');
   for(const [name,z] of [['Mechanical room',back+2.5],['Foyer',back+8.9]]){
     box(shell,name+' jamb',W-.047,0,z-.09,.047,6.81,2.84,rail);
@@ -155,4 +205,5 @@ export function buildGarage({root,shell,lower,ceiling,config,D,H,wallT,entry,box
   const v=g.vehicle;root.add(crossover(v));
   colliders.push({name:'Parked crossover',x:v.centerX-v.width/2,y:v.centerY-v.length/2,w:v.width,d:v.length});
   colliders.push({name:'Crossover mirrors',x:v.centerX-v.mirrorWidth/2,y:v.centerY-v.length*.19,w:v.mirrorWidth,d:.72});
+  return {segment:blockingSegment,set};
 }

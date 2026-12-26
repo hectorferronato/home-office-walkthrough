@@ -32,6 +32,7 @@
   <canvas id="view" tabindex="0" aria-label="Office in 3D. Drag to look. Use W A S D or arrow keys to walk."></canvas>
   <div class="loading" id="loading"><span class="loader"></span><span>Opening the office…</span></div>
   <div class="sightline"><span class="dot"></span><span id="mode-label">Standing</span><span class="sep">/</span><span id="height-label">Entry</span></div>
+  <button type="button" id="driveway-action" hidden aria-pressed="false">Open overhead door</button>
   <button type="button" id="figure" hidden aria-pressed="true">Hide scale figure</button>
   <button type="button" id="cabinets" hidden aria-pressed="false">Open printer cabinets</button>
   <div class="map-card" aria-label="Position in room"><canvas id="mini" width="230" height="230"></canvas><span>Rear wall ↑</span></div>
@@ -44,6 +45,7 @@
  <nav class="dock" aria-label="Viewpoints and doors">
   <div class="views-section"><span class="eyebrow dock-label">Viewpoint</span><div class="views" role="group" aria-label="Saved viewpoints">
    <button id="entry" data-view="entry" aria-pressed="true"><svg><use href="#i-entry"/></svg>Entry</button>
+   <button id="driveway" data-view="driveway" aria-pressed="false"><svg><use href="#i-entry"/></svg>Driveway</button>
    <button id="garage" data-view="garage" aria-pressed="false"><svg><use href="#i-entry"/></svg>Garage</button>
    <button id="chair" data-view="chair" aria-pressed="false"><svg><use href="#i-chair"/></svg>Desk chair</button>
    <button id="room" data-view="room" title="Swivel from the desk toward the sleeper sofa, TV and gym" aria-pressed="false"><svg><use href="#i-chair"/></svg>Desk to sofa</button>
@@ -54,6 +56,7 @@
    <button id="yoga" data-view="yoga" title="Stand on the yoga mat and face the wide gym mirror" aria-pressed="false"><svg><use href="#i-focus"/></svg>Yoga mat</button>
    <button id="overhead" aria-label="Overhead cutaway" title="Overhead cutaway" data-view="overhead" aria-pressed="false"><svg><use href="#i-plan"/></svg><span>Overhead<span class="extended-label"> cutaway</span></span></button>
   </div></div>
+  <button type="button" class="door-button" id="driveway-door" aria-pressed="false"><svg><use href="#i-door"/></svg><span>Open overhead door</span></button>
   <button type="button" class="door-button" id="entry-door" aria-pressed="true"><svg><use href="#i-door"/></svg><span>Close garage entry</span></button>
   <button type="button" class="door-button" id="door" aria-pressed="false"><svg><use href="#i-door"/></svg><span id="door-label">Open storage door</span></button>
  </nav>
