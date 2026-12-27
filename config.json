@@ -20,7 +20,7 @@
       "hinge": 16.75,
       "height": 6.6666667,
       "swing": "outward",
-      "mechanism": "hinged",
+      "mechanism": "telescoping",
       "sliderPanelWidth": 1.6666666666666667
     }
   },
